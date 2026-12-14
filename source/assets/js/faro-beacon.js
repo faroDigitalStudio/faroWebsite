@@ -4,7 +4,7 @@
   if (!canvas) return;
   const wrap = canvas.parentElement, image = wrap.querySelector('.hero-base-img');
   const ctx = canvas.getContext('2d');
-  if (!ctx) return;
+  if (!ctx || !image || !('ResizeObserver' in window) || !('IntersectionObserver' in window)) return;
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   let visible = false, raf = 0, last = 0, elapsed = 0, w = 0, h = 0;
   const particles = Array.from({length: 34}, (_,i) => ({x: ((i*73+19)%997)/997, y: ((i*137+31)%991)/991, phase:i*2.399}));
@@ -56,4 +56,66 @@
   new ResizeObserver(()=>{resize();if(active())draw(elapsed);}).observe(image);
   new IntersectionObserver(entries=>{visible=entries[0].isIntersecting;sync();}).observe(wrap);
   document.addEventListener('visibilitychange',sync);reduced.addEventListener('change',sync);image.addEventListener('load',()=>{resize();sync();});resize();sync();
+})();
+
+/* Light on glass and a scroll-linked chart. No continuous scroll-render loop. */
+(() => {
+  'use strict';
+  const sections = [...document.querySelectorAll('[data-ambient]')];
+  if (!sections.length || !('IntersectionObserver' in window)) return;
+
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  const visible = new Set();
+  let frame = 0;
+  let previous = 0;
+
+  function drawChart(now) {
+    frame = 0;
+    if (document.hidden || reduced.matches) return;
+    if (now - previous < 1000 / 30) {
+      frame = requestAnimationFrame(drawChart);
+      return;
+    }
+    previous = now;
+    visible.forEach(section => {
+      if (section.dataset.ambient !== 'chart') return;
+      const bounds = section.getBoundingClientRect();
+      const progress = Math.max(0, Math.min(1,
+        (window.innerHeight * .8 - bounds.top) / (window.innerHeight * .6 + bounds.height * .55)
+      ));
+      section.style.setProperty('--chart-progress', progress.toFixed(3));
+    });
+  }
+
+  function scheduleChart() {
+    if (frame || document.hidden || reduced.matches || ![...visible].some(section => section.dataset.ambient === 'chart')) return;
+    frame = requestAnimationFrame(drawChart);
+  }
+
+  function sync() {
+    const active = !document.hidden && !reduced.matches;
+    sections.forEach(section => {
+      section.classList.toggle('motion-active', active && visible.has(section));
+      if (reduced.matches && section.dataset.ambient === 'chart') section.style.setProperty('--chart-progress', '1');
+    });
+    if (!active) {
+      cancelAnimationFrame(frame);
+      frame = 0;
+      previous = 0;
+    } else scheduleChart();
+  }
+
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) visible.add(entry.target);
+      else visible.delete(entry.target);
+    });
+    sync();
+  });
+  sections.forEach(section => observer.observe(section));
+  window.addEventListener('scroll', scheduleChart, { passive: true });
+  window.addEventListener('resize', scheduleChart, { passive: true });
+  document.addEventListener('visibilitychange', sync);
+  reduced.addEventListener('change', sync);
+  sync();
 })();
