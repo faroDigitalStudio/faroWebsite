@@ -5558,3 +5558,55 @@ section,
 @media (prefers-reduced-motion: reduce) {
   .portfolio .work-feature-visual .work-visual-shade { transition: none; }
 }
+
+/* Faro Beacon: artwork-aligned, decorative canvas. */
+.hero-visual-wrapper { isolation: isolate; }
+.faro-beacon { position:absolute; inset:0; width:100%; height:100%; z-index:3; pointer-events:none; mix-blend-mode:screen; }
+.hero-visual-wrapper:not(.beacon-running) .hero-overlay-img { animation-play-state:paused; }
+@media (prefers-reduced-motion: reduce) { .hero-overlay-img { animation:none !important; } .faro-beacon { display:none; } }
+.faro-project-detail { width:100%; margin:0 0 18px; border-top:1px solid rgba(211,154,90,.22); padding-top:12px; }
+.faro-project-detail summary { cursor:pointer; color:var(--heading-color); font-weight:600; font-size:14px; }
+.faro-project-detail summary i { color:var(--accent-color); margin-right:6px; }
+.faro-project-detail p { font-size:14px; line-height:1.65; margin:12px 0 0; }
+
+/* Faro: optics, project experiences and practical tools. */
+.service-card { isolation:isolate; }
+.service-card .service-optic { position:absolute; right:0; bottom:0; width:45%; height:100%; color:var(--accent-color); opacity:.17; pointer-events:none; z-index:-1; transition:opacity .4s; }
+.service-card:hover .service-optic { opacity:.35; }
+.service-card .service-optic g { transform-origin:83% 50%; animation:optic-drift 18s ease-in-out infinite alternate; animation-play-state:paused; }
+.services.optics-visible .service-optic g { animation-play-state:running; }
+@keyframes optic-drift { to { transform:rotate(22deg) scale(1.12); } }
+.portfolio .work-feature-visual .work-visual-shade { background:linear-gradient(120deg,rgba(5,16,24,.48),rgba(5,16,24,.12)); backdrop-filter:blur(1px); }
+.portfolio .work-visual-shade::before { content:""; position:absolute; inset:0; background:repeating-radial-gradient(circle at 90% 10%,transparent 0 30px,rgba(211,154,90,.17) 31px 32px,transparent 33px 48px); mask-image:linear-gradient(120deg,transparent 35%,black); }
+.faro-tools { background:radial-gradient(ellipse at 85% 10%,#25303a,#091923 65%); }
+.tool-grid,.project-story { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:24px; }
+.tool-panel { background:#14252e; border:1px solid #66513b; border-radius:18px; padding:clamp(20px,3vw,36px); }
+.tool-panel h3 i { color:var(--accent-color); margin-right:8px; }
+.tool-panel label { display:block; margin-top:14px; color:var(--heading-color); }
+.tool-panel output { float:right; color:var(--accent-color); }
+.tool-panel input[type=range] { width:100%; accent-color:var(--accent-color); }
+.tool-panel input[type=number] { width:100%; background:#091923; color:var(--heading-color); border:1px solid #52616a; border-radius:8px; padding:10px; }
+.signal-results { display:grid; gap:12px; margin:24px 0; }
+.signal-results div { border-top:1px solid #43515a; padding-top:10px; }
+.signal-results strong { display:block; font-size:clamp(24px,3vw,36px); color:var(--accent-color); overflow-wrap:anywhere; }
+.tool-note { font-size:13px; color:#b8c4cc; margin:14px 0 0; }
+.tool-panel fieldset { border:0; border-top:1px solid #43515a; padding:12px 0; margin:0; min-width:0; }
+.tool-panel legend { float:none; width:auto; font-size:16px; font-weight:700; margin:0; padding-right:8px; }
+.tool-panel fieldset p { font-size:14px; margin:0; }
+.compass-options { display:flex; flex-wrap:wrap; gap:6px 12px; }
+.compass-options label { font-size:13px; margin-top:6px; cursor:pointer; }
+.compass-options input { accent-color:var(--accent-color); }
+.tool-share { text-align:center; margin-top:26px; }
+.project-live { display:inline-flex; gap:9px; align-items:center; border:0; border-radius:999px; padding:12px 20px; background:var(--accent-color); color:#071018; font-weight:700; }
+.project-live:hover { background:#e8b77e; color:#071018; }
+.project-page { max-width:1120px; padding:36px 20px 70px; }
+.project-nav { display:flex; justify-content:space-between; gap:16px; margin-bottom:48px; }
+.project-page h1 { font-size:clamp(36px,6vw,72px); font-weight:800; }
+.project-page > h2 { color:var(--accent-color); font-size:clamp(22px,3vw,36px); }
+.project-screen { margin:30px 0; border:1px solid #52616a; border-radius:16px; overflow:hidden; background:#14252e; }
+.project-screen img { width:100%; height:auto; display:block; }
+.project-story { margin:32px 0; line-height:1.7; }
+.project-story h2 { font-size:24px; }
+#tool-attached button { color:var(--accent-color); background:none; border:0; text-decoration:underline; }
+@media(max-width:767px){.tool-grid,.project-story{grid-template-columns:1fr;}}
+@media(prefers-reduced-motion:reduce){.service-card .service-optic g{animation:none;}}
