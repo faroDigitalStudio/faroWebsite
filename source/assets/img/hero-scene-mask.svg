@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1536" height="1024" viewBox="0 0 1536 1024">
+  <defs>
+    <linearGradient id="water" x1="0" y1="0" x2="0" y2="1" gradientUnits="objectBoundingBox">
+      <stop offset="0" stop-color="white" stop-opacity="0"/>
+      <stop offset=".12" stop-color="white" stop-opacity=".8"/>
+      <stop offset=".25" stop-color="white"/>
+      <stop offset=".78" stop-color="white"/>
+      <stop offset="1" stop-color="white" stop-opacity="0"/>
+    </linearGradient>
+    <filter id="edge" x="-10%" y="-10%" width="120%" height="120%">
+      <feGaussianBlur stdDeviation="3"/>
+    </filter>
+    <filter id="coast" x="-10%" y="-10%" width="120%" height="120%">
+      <feGaussianBlur stdDeviation="12"/>
+    </filter>
+  </defs>
+  <!-- Preserve the existing lighthouse while letting the coded beam own the sky. -->
+  <path fill="white" filter="url(#edge)" d="M1252 237L1259 251 1278 258 1287 269 1282 282 1285 312 1301 321 1305 346 1297 359 1322 589 1339 609 1181 617 1196 584 1221 359 1208 347 1205 324 1220 315 1222 281 1218 272 1228 260 1247 251Z"/>
+  <!-- Keep the rocky shore with a softened atmospheric transition. -->
+  <path fill="white" filter="url(#coast)" d="M780 750C860 713 939 701 1006 662S1120 626 1165 599 1265 562 1330 580 1404 612 1470 604L1536 590V1024H780Z"/>
+  <rect x="0" y="704" width="1536" height="320" fill="url(#water)"/>
+</svg>

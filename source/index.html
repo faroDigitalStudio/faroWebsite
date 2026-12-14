@@ -4,7 +4,7 @@
 <!--
   File: index.html
   Project: Faro Digital Studio
-  Updated: 12.13.2026
+  Updated: 12.14.2026
   Author: Faro Digital Studio
 -->
 <head>
@@ -76,12 +76,11 @@
 </div>
 </div>
 </div>
-<div class="col-lg-6" data-aos="zoom-out">
+<div class="col-lg-6 hero-art-col">
 <div class="visual-content">
 <div class="hero-visual-wrapper">
-<img alt="Lighthouse guiding through rough water" class="hero-base-img" src="assets/img/hero.webp"/>
+<img alt="Lighthouse guiding through rough water" class="hero-base-img" fetchpriority="high" height="1024" src="assets/img/hero.webp" width="1536"/>
 <canvas aria-hidden="true" class="faro-beacon"></canvas>
-<img alt="" aria-hidden="true" class="hero-overlay-img" src="assets/img/heroOverlay.webp"/>
 </div>
 </div>
 </div>
@@ -89,7 +88,20 @@
 </div>
 </section>
 <!-- About Section -->
-<section class="about section" id="about">
+<section class="about section" data-ambient="chart" id="about">
+<svg aria-hidden="true" class="section-contours" focusable="false" viewBox="0 0 1000 700" fill="none">
+  <g class="contour-flow" stroke="currentColor" stroke-width="1">
+    <path d="M1040 75C735-110 590 190 810 298S925 535 640 535 265 620 345 765"/>
+    <path d="M1040 105C760-65 635 205 835 310S925 510 645 510 235 610 315 765"/>
+    <path d="M1040 135C785-20 680 220 860 322S925 485 650 485 205 600 285 765"/>
+    <path d="M1040 165C810 25 725 235 885 334S925 460 655 460 175 590 255 765"/>
+    <path d="M1040 195C835 70 770 250 910 346S925 435 660 435 145 580 225 765"/>
+    <path d="M1040 225C860 115 815 265 935 358S925 410 665 410 115 570 195 765"/>
+    <circle cx="745" cy="215" r="120" stroke-dasharray="1 13"/>
+    <path d="M745 78v25m0 224v25M608 215h25m224 0h25"/>
+  </g>
+  <path class="contour-route" pathLength="1" d="M980 80C760 0 660 220 845 315S930 500 650 500 250 620 300 720" stroke="currentColor" stroke-width="1.5"/>
+</svg>
 <div class="container section-title" data-aos="fade-up">
 <h2>Approach</h2>
 <div><span class="section-title-line">Find your direction.</span><span class="description-title section-title-line">Make it unmistakable.</span></div>
@@ -116,7 +128,7 @@
 </div>
 </section>
 <!-- Services Section -->
-<section class="services section" data-ambient="light" id="services">
+<section class="services section" data-ambient="light" data-beacon-light id="services">
 <div class="container section-title" data-aos="fade-up">
 <h2>Services</h2>
 <div><span class="section-title-line">Build with purpose.</span><span class="description-title section-title-line">Grow with direction.</span></div>
@@ -163,7 +175,28 @@
 </div>
 </section>
 <!-- Featured work: four distinct examples of commercial and creative problem-solving. -->
-<section class="portfolio section light-background" id="portfolio">
+<section class="portfolio section light-background" data-ambient="chart" data-beacon-light id="portfolio">
+<svg aria-hidden="true" class="portfolio-chart" focusable="false" viewBox="0 0 1200 1600" preserveAspectRatio="xMidYMid slice">
+  <g class="portfolio-contours" stroke="currentColor" stroke-width="1">
+    <path d="M-120 90C210 20 220 200 85 360S-85 675 120 810 235 1015 60 1190-10 1465 185 1630"/>
+    <path d="M-120 115C180 50 195 205 62 365S-100 680 95 815 210 1020 35 1195-35 1470 160 1630"/>
+    <path d="M-120 140C150 80 170 210 39 370S-115 685 70 820 185 1025 10 1200-60 1475 135 1630"/>
+    <path d="M-120 165C120 110 145 215 16 375S-130 690 45 825 160 1030-15 1205-85 1480 110 1630"/>
+    <path d="M1320 80C1030 50 920 280 1100 420S1315 755 1090 910 1030 1220 1220 1360"/>
+    <path d="M1320 110C1060 85 955 290 1125 430S1330 750 1115 920 1065 1215 1245 1345"/>
+    <path d="M1320 140C1090 120 990 300 1150 440S1345 745 1140 930 1100 1210 1270 1330"/>
+    <path d="M1320 170C1120 155 1025 310 1175 450S1360 740 1165 940 1135 1205 1295 1315"/>
+  </g>
+  <g class="portfolio-compass" stroke="currentColor" stroke-width="1">
+    <circle cx="1110" cy="300" r="120"/>
+    <circle cx="1110" cy="300" r="144" stroke-dasharray="1 14"/>
+    <path d="M1110 138v42m0 240v42M948 300h42m240 0h42M1008 198l18 18m168 168 18 18M1008 402l18-18m168-168 18-18"/>
+    <path d="M1110 230l16 70-16 70-16-70Z" stroke-opacity=".75"/>
+    <circle cx="80" cy="1190" r="88" stroke-opacity=".5"/>
+    <path d="M80 1088v30m0 144v30M-22 1190H8m144 0h30"/>
+  </g>
+  <path class="portfolio-route" pathLength="1" d="M1150 100C1000 240 980 330 1120 460S1210 800 1080 960 1080 1320 1190 1510" stroke="currentColor" fill="none"/>
+</svg>
 <div class="container section-title" data-aos="fade-up">
 <h2>Selected Work</h2>
 <div><span class="section-title-line">Ideas made real.</span><span class="description-title section-title-line">Explore the work.</span></div>
@@ -171,9 +204,28 @@
 <div class="container">
 <div class="work-feature-list">
 <article class="work-feature" data-aos="fade-up">
-<a aria-label="View Finest Finish Painting project" class="work-feature-visual" href="projects/finest-finish.html">
+<a aria-label="View Finest Finish Painting project" class="work-feature-visual" data-ambient="preview" href="projects/finest-finish.html">
 <img alt="Finest Finish Painting site showing painting, repair and estimate services" loading="lazy" onerror="this.hidden=true" src="assets/img/portfolio/finestFinish-desktop.png"/>
-<span aria-hidden="true" class="work-visual-shade"><span class="work-visual-open"><i class="bi bi-grid-1x2"></i></span></span>
+<span aria-hidden="true" class="work-visual-shade"><svg aria-hidden="true" class="preview-optics" focusable="false" viewBox="0 0 600 400" preserveAspectRatio="xMidYMid slice" fill="none">
+  <g class="optic-orbit" stroke="currentColor" stroke-width="1">
+    <circle cx="400" cy="200" r="66"/>
+    <circle cx="400" cy="200" r="114" stroke-opacity=".55"/>
+    <circle cx="400" cy="200" r="164" stroke-dasharray="1 12"/>
+    <ellipse cx="400" cy="200" rx="195" ry="103" transform="rotate(-28 400 200)" stroke-opacity=".5"/>
+    <circle cx="400" cy="86" r="3" fill="currentColor" stroke="none"/>
+    <circle cx="342" cy="231" r="2" fill="currentColor" stroke="none"/>
+  </g>
+  <g class="optic-scan" stroke="currentColor">
+    <path d="M400 200L558 42" stroke-opacity=".65"/>
+    <path d="M444 40A166 166 0 0 1 558 154" stroke-width="2"/>
+    <path d="M389 200h22m-11-11v22" stroke-opacity=".75"/>
+  </g>
+  <g class="optic-current" stroke="currentColor" stroke-width="1" stroke-opacity=".5">
+    <path d="M-40 310C100 205 135 408 285 310S445 268 660 360"/>
+    <path d="M-40 331C100 226 135 429 285 331S445 289 660 381"/>
+    <path d="M-40 352C100 247 135 450 285 352S445 310 660 402"/>
+  </g>
+</svg><span class="work-visual-open"><i class="bi bi-grid-1x2"></i></span></span>
 </a>
 <div class="work-feature-copy">
 <span class="work-index">Local services</span>
@@ -191,9 +243,28 @@
 </div>
 </article>
 <article class="work-feature" data-aos="fade-up">
-<a aria-label="View Oddfield Productions project" class="work-feature-visual" href="projects/oddfield.html">
+<a aria-label="View Oddfield Productions project" class="work-feature-visual" data-ambient="preview" href="projects/oddfield.html">
 <img alt="Oddfield Productions website with interactive event planning and break-even modeling" loading="lazy" onerror="this.hidden=true" src="assets/img/portfolio/oddfieldProductionsDesktop.png"/>
-<span aria-hidden="true" class="work-visual-shade"><span class="work-visual-open"><i class="bi bi-grid-1x2"></i></span></span>
+<span aria-hidden="true" class="work-visual-shade"><svg aria-hidden="true" class="preview-optics" focusable="false" viewBox="0 0 600 400" preserveAspectRatio="xMidYMid slice" fill="none">
+  <g class="optic-orbit" stroke="currentColor" stroke-width="1">
+    <circle cx="400" cy="200" r="66"/>
+    <circle cx="400" cy="200" r="114" stroke-opacity=".55"/>
+    <circle cx="400" cy="200" r="164" stroke-dasharray="1 12"/>
+    <ellipse cx="400" cy="200" rx="195" ry="103" transform="rotate(-28 400 200)" stroke-opacity=".5"/>
+    <circle cx="400" cy="86" r="3" fill="currentColor" stroke="none"/>
+    <circle cx="342" cy="231" r="2" fill="currentColor" stroke="none"/>
+  </g>
+  <g class="optic-scan" stroke="currentColor">
+    <path d="M400 200L558 42" stroke-opacity=".65"/>
+    <path d="M444 40A166 166 0 0 1 558 154" stroke-width="2"/>
+    <path d="M389 200h22m-11-11v22" stroke-opacity=".75"/>
+  </g>
+  <g class="optic-current" stroke="currentColor" stroke-width="1" stroke-opacity=".5">
+    <path d="M-40 310C100 205 135 408 285 310S445 268 660 360"/>
+    <path d="M-40 331C100 226 135 429 285 331S445 289 660 381"/>
+    <path d="M-40 352C100 247 135 450 285 352S445 310 660 402"/>
+  </g>
+</svg><span class="work-visual-open"><i class="bi bi-grid-1x2"></i></span></span>
 </a>
 <div class="work-feature-copy">
 <span class="work-index">Interactive tools</span>
@@ -211,9 +282,28 @@
 </div>
 </article>
 <article class="work-feature" data-aos="fade-up">
-<a aria-label="View The Rio Flows project" class="work-feature-visual" href="projects/rio-flows.html">
+<a aria-label="View The Rio Flows project" class="work-feature-visual" data-ambient="preview" href="projects/rio-flows.html">
 <img alt="The Rio Flows movement community website, classes and training pathway design" loading="lazy" onerror="this.hidden=true" src="assets/img/portfolio/rioFlowsDesktop.png"/>
-<span aria-hidden="true" class="work-visual-shade"><span class="work-visual-open"><i class="bi bi-grid-1x2"></i></span></span>
+<span aria-hidden="true" class="work-visual-shade"><svg aria-hidden="true" class="preview-optics" focusable="false" viewBox="0 0 600 400" preserveAspectRatio="xMidYMid slice" fill="none">
+  <g class="optic-orbit" stroke="currentColor" stroke-width="1">
+    <circle cx="400" cy="200" r="66"/>
+    <circle cx="400" cy="200" r="114" stroke-opacity=".55"/>
+    <circle cx="400" cy="200" r="164" stroke-dasharray="1 12"/>
+    <ellipse cx="400" cy="200" rx="195" ry="103" transform="rotate(-28 400 200)" stroke-opacity=".5"/>
+    <circle cx="400" cy="86" r="3" fill="currentColor" stroke="none"/>
+    <circle cx="342" cy="231" r="2" fill="currentColor" stroke="none"/>
+  </g>
+  <g class="optic-scan" stroke="currentColor">
+    <path d="M400 200L558 42" stroke-opacity=".65"/>
+    <path d="M444 40A166 166 0 0 1 558 154" stroke-width="2"/>
+    <path d="M389 200h22m-11-11v22" stroke-opacity=".75"/>
+  </g>
+  <g class="optic-current" stroke="currentColor" stroke-width="1" stroke-opacity=".5">
+    <path d="M-40 310C100 205 135 408 285 310S445 268 660 360"/>
+    <path d="M-40 331C100 226 135 429 285 331S445 289 660 381"/>
+    <path d="M-40 352C100 247 135 450 285 352S445 310 660 402"/>
+  </g>
+</svg><span class="work-visual-open"><i class="bi bi-grid-1x2"></i></span></span>
 </a>
 <div class="work-feature-copy">
 <span class="work-index">Movement &amp; community</span>
@@ -231,9 +321,28 @@
 </div>
 </article>
 <article class="work-feature" data-aos="fade-up">
-<a aria-label="View Ledger &amp; Flow project" class="work-feature-visual" href="projects/ledger-flow.html">
+<a aria-label="View Ledger &amp; Flow project" class="work-feature-visual" data-ambient="preview" href="projects/ledger-flow.html">
 <img alt="Ledger and Flow bookkeeping and financial operations website" loading="lazy" onerror="this.hidden=true" src="assets/img/portfolio/ledgerandflow-desktop.jpg"/>
-<span aria-hidden="true" class="work-visual-shade"><span class="work-visual-open"><i class="bi bi-grid-1x2"></i></span></span>
+<span aria-hidden="true" class="work-visual-shade"><svg aria-hidden="true" class="preview-optics" focusable="false" viewBox="0 0 600 400" preserveAspectRatio="xMidYMid slice" fill="none">
+  <g class="optic-orbit" stroke="currentColor" stroke-width="1">
+    <circle cx="400" cy="200" r="66"/>
+    <circle cx="400" cy="200" r="114" stroke-opacity=".55"/>
+    <circle cx="400" cy="200" r="164" stroke-dasharray="1 12"/>
+    <ellipse cx="400" cy="200" rx="195" ry="103" transform="rotate(-28 400 200)" stroke-opacity=".5"/>
+    <circle cx="400" cy="86" r="3" fill="currentColor" stroke="none"/>
+    <circle cx="342" cy="231" r="2" fill="currentColor" stroke="none"/>
+  </g>
+  <g class="optic-scan" stroke="currentColor">
+    <path d="M400 200L558 42" stroke-opacity=".65"/>
+    <path d="M444 40A166 166 0 0 1 558 154" stroke-width="2"/>
+    <path d="M389 200h22m-11-11v22" stroke-opacity=".75"/>
+  </g>
+  <g class="optic-current" stroke="currentColor" stroke-width="1" stroke-opacity=".5">
+    <path d="M-40 310C100 205 135 408 285 310S445 268 660 360"/>
+    <path d="M-40 331C100 226 135 429 285 331S445 289 660 381"/>
+    <path d="M-40 352C100 247 135 450 285 352S445 310 660 402"/>
+  </g>
+</svg><span class="work-visual-open"><i class="bi bi-grid-1x2"></i></span></span>
 </a>
 <div class="work-feature-copy">
 <span class="work-index">Professional services</span>
@@ -333,42 +442,42 @@
           <p class="tool-empty">Choose the answers that fit your business.</p>
         </div>
       </article>
-      <article aria-labelledby="signal-heading" class="tool-panel" id="signal">
-        <div class="tool-heading"><i aria-hidden="true" class="bi bi-broadcast"></i><h3 id="signal-heading">Signal</h3><span class="tool-kicker">Make it worthwhile</span></div>
-        <p class="tool-intro">How many additional sales would cover a website investment?</p>
-        <div class="signal-fields">
-          <div class="tool-field">
-            <label for="signal-investment">Project amount ($)</label>
-            <p class="field-help" id="investment-help">Use a budget or quote, including any ongoing costs you want to cover.</p>
-            <input aria-describedby="investment-help signal-error" autocomplete="off" id="signal-investment" inputmode="decimal" max="1000000000" min="0.01" placeholder="Enter an amount" step="0.01" type="number"/>
+      <article aria-labelledby="workflow-heading" class="tool-panel" id="workflow">
+        <div class="tool-heading"><i aria-hidden="true" class="bi bi-diagram-3"></i><h3 id="workflow-heading">Workflow</h3><span class="tool-kicker">Put your site to work</span></div>
+        <p class="tool-intro">Pick a routine task. See a practical way your website could help.</p>
+        <fieldset class="workflow-task-field" id="workflow-tasks">
+          <legend>What keeps you busy?</legend>
+          <div class="workflow-options">
+            <label><input name="workflow-task" type="radio" value="questions"/><span><i aria-hidden="true" class="bi bi-chat-square-text"></i><span>Answering repeat questions</span></span></label>
+            <label><input name="workflow-task" type="radio" value="details"/><span><i aria-hidden="true" class="bi bi-ui-checks"></i><span>Collecting project details</span></span></label>
+            <label><input name="workflow-task" type="radio" value="booking"/><span><i aria-hidden="true" class="bi bi-calendar-check"></i><span>Arranging appointments</span></span></label>
+            <label><input name="workflow-task" type="radio" value="orders"/><span><i aria-hidden="true" class="bi bi-bag-check"></i><span>Taking orders</span></span></label>
           </div>
-          <div class="tool-field">
-            <label for="signal-contribution">Amount left from one sale ($)</label>
-            <p class="field-help" id="contribution-help">Your typical sale minus materials, paid labor, delivery, and fees.</p>
-            <input aria-describedby="contribution-help signal-error" autocomplete="off" id="signal-contribution" inputmode="decimal" max="1000000000" min="0.01" placeholder="Enter an amount" step="0.01" type="number"/>
-          </div>
+        </fieldset>
+        <div aria-live="polite" aria-atomic="true" class="workflow-result" id="workflow-result">
+          <p class="tool-empty">Choose a task to explore a useful website feature.</p>
         </div>
-        <details class="signal-helper">
-          <summary><i aria-hidden="true" class="bi bi-calculator"></i> Work out the amount left</summary>
-          <div class="helper-fields">
+        <details class="workflow-sizing" hidden id="workflow-sizing">
+          <summary><i aria-hidden="true" class="bi bi-stopwatch"></i> Size up the routine <span>optional</span></summary>
+          <p class="field-help">Add a rough estimate of the time this takes today.</p>
+          <div class="workload-fields">
             <div class="tool-field">
-              <label for="signal-sale">Typical sale ($)</label>
-              <input aria-describedby="signal-helper-result" autocomplete="off" id="signal-sale" inputmode="decimal" max="1000000000" min="0.01" placeholder="Sale amount" step="0.01" type="number"/>
+              <label for="workflow-count">Times you do this</label>
+              <input aria-describedby="workflow-error" autocomplete="off" id="workflow-count" inputmode="numeric" max="1000000" min="0" placeholder="How often?" step="1" type="number"/>
             </div>
             <div class="tool-field">
-              <label for="signal-cost">Cost to deliver ($)</label>
-              <input aria-describedby="signal-helper-result" autocomplete="off" id="signal-cost" inputmode="decimal" max="1000000000" min="0" placeholder="Direct costs" step="0.01" type="number"/>
+              <label for="workflow-period">Time period</label>
+              <select id="workflow-period"><option value="week">Per week</option><option value="month">Per month</option></select>
+            </div>
+            <div class="tool-field">
+              <label for="workflow-minutes">Minutes each time</label>
+              <input aria-describedby="workflow-error" autocomplete="off" id="workflow-minutes" inputmode="decimal" max="1440" min="0" placeholder="Minutes" step="0.1" type="number"/>
             </div>
           </div>
-          <p aria-live="polite" class="field-help" id="signal-helper-result">Enter both amounts to find the difference.</p>
-          <button class="tool-action" disabled id="signal-use-amount" type="button"><i aria-hidden="true" class="bi bi-check2"></i><span>Use this amount</span></button>
+          <p aria-live="polite" class="tool-error" hidden id="workflow-error"></p>
+          <div aria-live="polite" aria-atomic="true" class="workflow-time" id="workflow-time"><p class="tool-empty">Enter both amounts to see the time spent on this routine.</p></div>
+          <p class="tool-note">Current workload, before any changes to the process.</p>
         </details>
-        <p aria-live="polite" class="tool-error" hidden id="signal-error"></p>
-        <div aria-live="polite" aria-atomic="true" class="signal-results" id="signal-results">
-          <i aria-hidden="true" class="bi bi-broadcast-pin signal-mark"></i>
-          <p class="tool-empty">Enter both amounts to see your cost recovery target.</p>
-        </div>
-        <p class="tool-note">A cost recovery target, not a prediction of new sales.</p>
       </article>
     </div>
     <div class="tool-share">
@@ -392,7 +501,7 @@
 </div>
 </div>
 <div class="col-lg-7 d-flex" data-aos="fade-up" data-aos-delay="100">
-<div class="contact-form-wrapper faro-intake w-100">
+<div class="contact-form-wrapper faro-intake w-100" data-ambient="glass" data-beacon-light>
 <form accept-charset="UTF-8" action="https://submit-form.com/e08vbgmdb" aria-label="Project inquiry" method="POST">
 <div aria-hidden="true" class="form-honeypot">
 <label for="company-fax">Leave this field empty</label>

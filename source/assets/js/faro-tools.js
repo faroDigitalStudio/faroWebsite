@@ -1,22 +1,22 @@
 /**
- * Compass self-assessment and Signal cost recovery calculator.
- * All calculations stay in the browser. Results join the inquiry only on request.
+ * Compass self-assessment and Workflow planner.
+ * Results stay in the browser and join the inquiry only when requested.
  */
 (() => {
   'use strict';
 
   const byId = (id) => document.getElementById(id);
   const tools = byId('tools');
-  const investment = byId('signal-investment');
-  const contribution = byId('signal-contribution');
-  if (!tools || !investment || !contribution) return;
+  const workflowTasks = byId('workflow-tasks');
+  if (!tools || !workflowTasks) return;
 
-  const sale = byId('signal-sale');
-  const cost = byId('signal-cost');
-  const signalResults = byId('signal-results');
-  const signalError = byId('signal-error');
-  const helperResult = byId('signal-helper-result');
-  const useAmount = byId('signal-use-amount');
+  const workflowResult = byId('workflow-result');
+  const workflowSizing = byId('workflow-sizing');
+  const workflowCount = byId('workflow-count');
+  const workflowPeriod = byId('workflow-period');
+  const workflowMinutes = byId('workflow-minutes');
+  const workflowError = byId('workflow-error');
+  const workflowTime = byId('workflow-time');
   const compassResult = byId('compass-result');
   const attachButton = byId('attach-tools');
   const attachedInput = byId('tool-results');
@@ -24,11 +24,8 @@
   const attachedSummary = byId('tool-attached-summary');
   const removeButton = byId('remove-tools');
   const inquiryForm = attachedInput.form;
-  const maxCents = 100000000000; // $1 billion; safely within integer precision.
-  const currency = new Intl.NumberFormat('en-US', {
-    style: 'currency', currency: 'USD', minimumFractionDigits: 0, maximumFractionDigits: 2
-  });
   const wholeNumber = new Intl.NumberFormat('en-US', { maximumFractionDigits: 0 });
+  const decimalNumber = new Intl.NumberFormat('en-US', { maximumFractionDigits: 1 });
   const answerLabels = { yes: 'Yes', work: 'Needs work', unknown: 'Not sure', na: 'Not applicable' };
   const areas = [
     {
@@ -57,15 +54,38 @@
       unknown: 'Follow a purchase or booking from start to finish and check for unnecessary steps.'
     }
   ];
+  const workflows = {
+    questions: {
+      name: 'Answering repeat questions',
+      title: 'Make the useful answers easy to find.',
+      copy: 'Put service details, common questions, and the next step together so inquiries can start with the specifics.',
+      features: ['Service details', 'Useful FAQs', 'Clear next step']
+    },
+    details: {
+      name: 'Collecting project details',
+      title: 'Get a useful brief before you reply.',
+      copy: 'Ask for the service, project details, and timing in one inquiry, then route the response to the right place.',
+      features: ['Guided inquiry', 'Project details', 'Organized intake']
+    },
+    booking: {
+      name: 'Arranging appointments',
+      title: 'Give booking a clear path.',
+      copy: 'Connect the service, available times, and confirmation in a consistent booking flow.',
+      features: ['Service selection', 'Calendar connection', 'Confirmations']
+    },
+    orders: {
+      name: 'Taking orders',
+      title: 'Make the path to purchase clear.',
+      copy: 'Bring product information, order options, and checkout into a connected customer experience.',
+      features: ['Product details', 'Order options', 'Checkout']
+    }
+  };
 
   let attached = false;
   let renderTimer;
-  let helperDifference = null;
-  let lastSignalKey = '';
-  let lastCompassKey = '';
-
-  const money = (cents) => currency.format(cents / 100);
-  const salesLabel = (count) => `${wholeNumber.format(count)} additional ${count === 1 ? 'sale' : 'sales'}`;
+  let lastWorkflowKey = null;
+  let lastTimeKey = null;
+  let lastCompassKey = null;
 
   function element(tag, className, text) {
     const node = document.createElement(tag);
@@ -74,115 +94,136 @@
     return node;
   }
 
-  // Read decimal text into integer cents rather than multiplying a floating point price.
-  function readMoney(input, allowZero = false) {
-    const raw = input.value.trim();
-    if (input.validity.badInput) return { status: 'invalid', reason: 'number' };
+  function readCount() {
+    const raw = workflowCount.value.trim();
+    if (workflowCount.validity.badInput) return { status: 'invalid', reason: 'whole' };
+    if (!raw) return { status: 'empty' };
+    const value = Number(raw);
+    if (!Number.isSafeInteger(value) || value < 0) return { status: 'invalid', reason: 'whole' };
+    if (value > 1000000) return { status: 'invalid', reason: 'maximum' };
+    return { status: 'valid', value };
+  }
+
+  // Integer tenths keep the optional workload calculation exact for one decimal place.
+  function readMinutes() {
+    const raw = workflowMinutes.value.trim();
+    if (workflowMinutes.validity.badInput) return { status: 'invalid', reason: 'decimal' };
     if (!raw) return { status: 'empty' };
     if (raw.startsWith('-')) return { status: 'invalid', reason: 'positive' };
-    if (!/^(?:\d+(?:\.\d{0,2})?|\.\d{1,2})$/.test(raw)) {
-      return { status: 'invalid', reason: 'decimal' };
-    }
+    if (!/^(?:\d+(?:\.\d?)?|\.\d)$/.test(raw)) return { status: 'invalid', reason: 'decimal' };
     const [whole, fraction = ''] = raw.split('.');
-    const cents = Number(whole || '0') * 100 + Number(fraction.padEnd(2, '0'));
-    if (!Number.isSafeInteger(cents) || cents > maxCents) {
-      return { status: 'invalid', reason: 'maximum' };
-    }
-    if (cents < 0 || (!allowZero && cents === 0)) {
-      return { status: 'invalid', reason: 'positive' };
-    }
-    return { status: 'valid', cents };
+    const tenths = Number(whole || '0') * 10 + Number(fraction || '0');
+    if (!Number.isSafeInteger(tenths) || tenths > 14400) return { status: 'invalid', reason: 'maximum' };
+    return { status: 'valid', tenths };
   }
 
-  function validationMessage(label, value, allowZero = false) {
-    if (value.status !== 'invalid') return '';
-    if (value.reason === 'maximum') return `${label} must be $1,000,000,000 or less.`;
-    if (value.reason === 'positive') {
-      return `${label} must be ${allowZero ? '$0 or more' : 'above $0'}.`;
-    }
-    return `Enter ${label.toLowerCase()} in dollars with no more than two decimal places.`;
-  }
-
-  function markInvalid(input, value) {
-    if (value.status === 'invalid') input.setAttribute('aria-invalid', 'true');
-    else input.removeAttribute('aria-invalid');
-  }
-
-  function readSignal() {
-    const project = readMoney(investment);
-    const perSale = readMoney(contribution);
+  function readWorkflow() {
+    const selected = workflowTasks.querySelector('input[name="workflow-task"]:checked');
+    const key = selected && Object.prototype.hasOwnProperty.call(workflows, selected.value)
+      ? selected.value
+      : null;
+    const count = readCount();
+    const minutes = readMinutes();
+    const period = workflowPeriod.value === 'month' ? 'month' : 'week';
+    const hasSizing = key !== null && count.status === 'valid' && minutes.status === 'valid';
     return {
-      project,
-      perSale,
-      valid: project.status === 'valid' && perSale.status === 'valid',
-      count: project.status === 'valid' && perSale.status === 'valid'
-        ? Math.ceil(project.cents / perSale.cents)
-        : null
+      key,
+      task: key === null ? null : workflows[key],
+      count,
+      minutes,
+      period,
+      hasSizing,
+      totalTenths: hasSizing ? count.value * minutes.tenths : null
     };
   }
 
   function readCompass() {
     return areas.map((area, index) => {
       const selected = tools.querySelector(`input[name="compass-${index}"]:checked`);
-      const answer = selected && Object.prototype.hasOwnProperty.call(answerLabels, selected.value) ? selected.value : null;
+      const answer = selected && Object.prototype.hasOwnProperty.call(answerLabels, selected.value)
+        ? selected.value
+        : null;
       return { ...area, answer };
     }).filter((area) => area.answer !== null);
   }
 
-  function renderSignal(signal) {
-    markInvalid(investment, signal.project);
-    markInvalid(contribution, signal.perSale);
-    const errors = [
-      validationMessage('Project amount', signal.project),
-      validationMessage('Amount left from one sale', signal.perSale)
-    ].filter(Boolean);
-    const errorText = errors.join(' ');
-    if (signalError.textContent !== errorText) signalError.textContent = errorText;
-    signalError.hidden = errors.length === 0;
-
-    const key = JSON.stringify(signal);
-    if (key === lastSignalKey) return;
-    lastSignalKey = key;
-    const fragment = document.createDocumentFragment();
-    if (signal.valid) {
-      fragment.append(
-        element('p', 'result-eyebrow', `To cover ${money(signal.project.cents)}`),
-        element('strong', 'signal-total', wholeNumber.format(signal.count)),
-        element('p', 'signal-unit', `additional ${signal.count === 1 ? 'sale' : 'sales'}`),
-        element('p', 'signal-explanation', `At ${money(signal.perSale.cents)} left per sale, ${salesLabel(signal.count)} ${signal.count === 1 ? 'covers' : 'cover'} the amount entered.`)
-      );
-    } else {
-      const icon = element('i', 'bi bi-broadcast-pin signal-mark');
-      icon.setAttribute('aria-hidden', 'true');
-      fragment.append(icon, element('p', 'tool-empty', errors.length
-        ? 'Check the amounts above to see your cost recovery target.'
-        : 'Enter both amounts to see your cost recovery target.'));
-    }
-    signalResults.replaceChildren(fragment);
+  function duration(tenths) {
+    if (tenths === 0) return '0 min';
+    if (tenths < 10) return '<1 min';
+    const roundedMinutes = Math.round(tenths / 10);
+    const hours = Math.floor(roundedMinutes / 60);
+    const minutes = roundedMinutes % 60;
+    if (!hours) return `${wholeNumber.format(minutes)} min`;
+    return `${wholeNumber.format(hours)} hr${minutes ? ` ${minutes} min` : ''}`;
   }
 
-  function renderHelper() {
-    const saleValue = readMoney(sale);
-    const costValue = readMoney(cost, true);
-    markInvalid(sale, saleValue);
-    markInvalid(cost, costValue);
-    helperDifference = null;
-    let message = 'Enter both amounts to find the difference.';
-    const errors = [
-      validationMessage('Typical sale', saleValue),
-      validationMessage('Cost to deliver', costValue, true)
-    ].filter(Boolean);
+  function markInvalid(input, invalid) {
+    if (invalid) input.setAttribute('aria-invalid', 'true');
+    else input.removeAttribute('aria-invalid');
+  }
 
-    if (errors.length) message = errors.join(' ');
-    else if (saleValue.status === 'valid' && costValue.status === 'valid') {
-      const difference = saleValue.cents - costValue.cents;
-      if (difference > 0) {
-        helperDifference = difference;
-        message = `${money(difference)} left from this sale.`;
-      } else message = 'This example leaves no amount to cover the project.';
+  function workloadErrors(workflow) {
+    const errors = [];
+    if (workflow.count.status === 'invalid') {
+      errors.push(workflow.count.reason === 'maximum'
+        ? 'Use 1,000,000 times or fewer.'
+        : 'Enter a whole number of times, starting at 0.');
     }
-    if (helperResult.textContent !== message) helperResult.textContent = message;
-    useAmount.disabled = helperDifference === null;
+    if (workflow.minutes.status === 'invalid') {
+      const messages = {
+        positive: 'Minutes each time must be 0 or more.',
+        maximum: 'Minutes each time must be 1,440 or less.',
+        decimal: 'Enter minutes with no more than one decimal place.'
+      };
+      errors.push(messages[workflow.minutes.reason]);
+    }
+    return errors;
+  }
+
+  function renderWorkflow(workflow) {
+    workflowSizing.hidden = !workflow.task;
+    if (!workflow.task) workflowSizing.open = false;
+    if (workflow.key !== lastWorkflowKey) {
+      lastWorkflowKey = workflow.key;
+      const fragment = document.createDocumentFragment();
+      if (workflow.task) {
+        fragment.append(
+          element('p', 'result-eyebrow', 'Suggested approach'),
+          element('h4', 'workflow-result-title', workflow.task.title),
+          element('p', 'workflow-result-copy', workflow.task.copy)
+        );
+        const features = element('ul', 'workflow-pills');
+        workflow.task.features.forEach((feature) => features.append(element('li', '', feature)));
+        fragment.append(features);
+      } else {
+        fragment.append(element('p', 'tool-empty', 'Choose a routine task to see a practical website approach.'));
+      }
+      workflowResult.replaceChildren(fragment);
+    }
+
+    const errors = workflow.task ? workloadErrors(workflow) : [];
+    const errorText = errors.join(' ');
+    if (workflowError.textContent !== errorText) workflowError.textContent = errorText;
+    workflowError.hidden = errors.length === 0;
+    markInvalid(workflowCount, Boolean(workflow.task) && workflow.count.status === 'invalid');
+    markInvalid(workflowMinutes, Boolean(workflow.task) && workflow.minutes.status === 'invalid');
+
+    const timeKey = JSON.stringify([workflow.key, workflow.count, workflow.minutes, workflow.period]);
+    if (timeKey === lastTimeKey) return;
+    lastTimeKey = timeKey;
+    const fragment = document.createDocumentFragment();
+    if (workflow.hasSizing) {
+      const times = workflow.count.value === 1 ? 'time' : 'times';
+      fragment.append(
+        element('strong', 'workload-number', `${duration(workflow.totalTenths)} per ${workflow.period}`),
+        element('span', 'workload-caption', `Current routine: ${wholeNumber.format(workflow.count.value)} ${times} per ${workflow.period} × ${decimalNumber.format(workflow.minutes.tenths / 10)} min each.`)
+      );
+    } else {
+      fragment.append(element('span', 'workload-caption', errors.length
+        ? 'Check the numbers to estimate the current workload.'
+        : 'Enter both numbers to estimate the current workload.'));
+    }
+    workflowTime.replaceChildren(fragment);
   }
 
   function renderCompass(answers) {
@@ -220,19 +261,9 @@
     compassResult.replaceChildren(fragment);
   }
 
-  function buildAttachment(signal, answers) {
+  function buildAttachment(workflow, answers) {
     const sections = [];
     const summary = [];
-    if (signal.valid) {
-      sections.push([
-        'Signal: cost recovery target',
-        `Project amount: ${money(signal.project.cents)}`,
-        `Amount left from one sale: ${money(signal.perSale.cents)}`,
-        `Target: ${salesLabel(signal.count)}`,
-        'A cost recovery target, not a prediction of new sales.'
-      ].join('\n'));
-      summary.push(`Signal: ${salesLabel(signal.count)}.`);
-    }
     if (answers.length) {
       const lines = answers.map((area) => {
         const nextStep = area.answer === 'work' || area.answer === 'unknown'
@@ -242,6 +273,29 @@
       });
       sections.push(`Compass: ${answers.length} of ${areas.length} areas reviewed\n${lines.join('\n')}`);
       summary.push(`Compass: ${answers.length} of ${areas.length} areas reviewed.`);
+    }
+    if (workflow.task) {
+      const lines = [
+        `Workflow focus: ${workflow.task.name}`,
+        `Suggested approach: ${workflow.task.title}`,
+        workflow.task.copy,
+        `Possible features: ${workflow.task.features.join(', ')}`
+      ];
+      let summaryLine = `Workflow: ${workflow.task.name}`;
+      if (workflow.hasSizing) {
+        const times = workflow.count.value === 1 ? 'time' : 'times';
+        lines.push(
+          '',
+          'Current routine (estimate):',
+          `${wholeNumber.format(workflow.count.value)} ${times} per ${workflow.period}`,
+          `${decimalNumber.format(workflow.minutes.tenths / 10)} minutes each time`,
+          `${decimalNumber.format(workflow.totalTenths / 10)} minutes per ${workflow.period} in total`,
+          'This describes the current workload, not projected time savings.'
+        );
+        summaryLine += ` (${duration(workflow.totalTenths)} per ${workflow.period})`;
+      }
+      sections.push(lines.join('\n'));
+      summary.push(`${summaryLine}.`);
     }
     return { text: sections.join('\n\n'), summary: summary.join(' ') };
   }
@@ -264,32 +318,29 @@
 
   function update() {
     window.clearTimeout(renderTimer);
-    const signal = readSignal();
+    const workflow = readWorkflow();
     const answers = readCompass();
-    renderSignal(signal);
-    renderHelper();
+    renderWorkflow(workflow);
     renderCompass(answers);
-    syncAttachment(buildAttachment(signal, answers));
+    syncAttachment(buildAttachment(workflow, answers));
   }
 
   tools.addEventListener('input', (event) => {
     if (event.target.matches('input[type="number"]')) {
+      // Keep the inquiry payload current without repeatedly announcing visible results.
+      syncAttachment(buildAttachment(readWorkflow(), readCompass()));
       window.clearTimeout(renderTimer);
       renderTimer = window.setTimeout(update, 180);
     }
   });
   tools.addEventListener('change', (event) => {
-    if (event.target.matches('input')) update();
-  });
-
-  useAmount.addEventListener('click', () => {
-    renderHelper();
-    if (helperDifference === null) return;
-    const whole = Math.floor(helperDifference / 100);
-    const cents = String(helperDifference % 100).padStart(2, '0');
-    contribution.value = `${whole}.${cents}`;
-    update();
-    contribution.focus({ preventScroll: true });
+    if (event.target.matches('input[name="workflow-task"]') &&
+        lastWorkflowKey !== null && event.target.value !== lastWorkflowKey) {
+      // A different routine needs its own estimate, not the previous task's numbers.
+      workflowCount.value = '';
+      workflowMinutes.value = '';
+    }
+    if (event.target.matches('input, select')) update();
   });
 
   attachButton.addEventListener('click', () => {
@@ -308,8 +359,13 @@
     byId('inquiry-message').focus({ preventScroll: true });
   });
 
-  // Serialize the latest valid answers even if submission follows the last keystroke.
+  // Keep attached results current even when submission follows the last keystroke.
   inquiryForm.addEventListener('submit', update, true);
+  inquiryForm.addEventListener('formdata', (event) => {
+    update();
+    if (attached) event.formData.set(attachedInput.name, attachedInput.value);
+    else event.formData.delete(attachedInput.name);
+  });
   inquiryForm.addEventListener('reset', () => {
     attached = false;
     window.setTimeout(update, 0);
